@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comprobador de riesgo ABCB1 (MDR1) — GalaMedTech</title>
+<meta name="description" content="Herramienta para profesionales veterinarios: estima el riesgo aproximado de la mutación ABCB1-1Δ (MDR1) por raza y orienta la decisión clínica antes de prescribir fármacos sustrato de la glicoproteína P.">
+<style>
+  :root {
+    --azul-profundo: #051A3A;
+    --negro-gala: #010409;
+    --cian-neon: #35E0FF;
+    --azul-hud: #0B5FA5;
+    --gris-niebla: #B9C9DE;
+    --texto: #E8F1FA;
+    --texto-secundario: #9FB3CC;
+    --rojo: #FF6B6B;
+    --ambar: #E8B34B;
+    --verde: #19E3A1;
+    --borde: rgba(53, 224, 255, 0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--negro-gala);
+    color: var(--texto);
+    line-height: 1.6;
+    padding: 0 16px 48px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { padding: 36px 0 8px; text-align: center; }
+  .badge {
+    display: inline-block;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
+    color: var(--cian-neon);
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    padding: 5px 14px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 28px; line-height: 1.25; margin-bottom: 10px; }
+  h1 span { color: var(--cian-neon); }
+  .sub { color: var(--texto-secundario); font-size: 16px; max-width: 620px; margin: 0 auto 8px; }
+  .card {
+    background: linear-gradient(180deg, rgba(11, 95, 165, 0.14), rgba(5, 26, 58, 0.55));
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 24px;
+  }
+  label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  select, button {
+    width: 100%;
+    font-size: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+    background: var(--azul-profundo);
+    color: var(--texto);
+  }
+  select { margin-bottom: 18px; appearance: none; }
+  button {
+    background: var(--cian-neon);
+    color: #02131F;
+    font-weight: 800;
+    border: none;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  button:hover { filter: brightness(1.08); }
+  .hint { font-size: 13px; color: var(--texto-secundario); margin-top: -12px; margin-bottom: 18px; }
+  .result { display: none; margin-top: 24px; }
+  .result.visible { display: block; }
+  .risk {
+    display: inline-block;
+    font-weight: 800; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .risk.alto { background: rgba(255, 107, 107, 0.18); color: var(--rojo); border: 1px solid rgba(255, 107, 107, 0.5); }
+  .risk.moderado { background: rgba(232, 179, 75, 0.16); color: var(--ambar); border: 1px solid rgba(232, 179, 75, 0.5); }
+  .risk.bajo { background: rgba(25, 227, 161, 0.14); color: var(--verde); border: 1px solid rgba(25, 227, 161, 0.5); }
+  .risk.sindatos { background: rgba(185, 201, 222, 0.12); color: var(--gris-niebla); border: 1px solid rgba(185, 201, 222, 0.4); }
+  .prev { font-size: 44px; font-weight: 800; line-height: 1; color: var(--cian-neon); }
+  .prev small { font-size: 16px; color: var(--texto-secundario); font-weight: 600; }
+  .result h2 { font-size: 20px; margin: 4px 0 12px; }
+  .result ul { padding-left: 20px; margin: 10px 0; }
+  .result li { margin-bottom: 6px; }
+  .drug-note {
+    border-left: 3px solid var(--ambar);
+    background: rgba(232, 179, 75, 0.08);
+    padding: 12px 14px; border-radius: 0 10px 10px 0;
+    margin-top: 14px; font-size: 15px;
+  }
+  .fuentes { font-size: 13px; color: var(--texto-secundario); margin-top: 20px; }
+  .fuentes a { color: var(--cian-neon); }
+  .disclaimer {
+    margin-top: 24px; padding: 16px 18px;
+    border: 1px solid rgba(255, 107, 107, 0.4);
+    border-radius: 12px;
+    background: rgba(255, 107, 107, 0.06);
+    font-size: 14px;
+  }
+  .disclaimer strong { color: var(--rojo); }
+  footer { text-align: center; color: var(--texto-secundario); font-size: 13px; margin-top: 32px; }
+  footer a { color: var(--cian-neon); text-decoration: none; }
+  @media (max-width: 520px) {
+    h1 { font-size: 24px; }
+    .card { padding: 18px; }
+    .prev { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="badge">GALA MEDTECH · HERRAMIENTA CLÍNICA</div>
+    <h1>Comprobador de riesgo <span>ABCB1 (MDR1)</span> en el perro</h1>
+    <p class="sub">Estima el riesgo aproximado de la mutación ABCB1-1Δ por raza y orienta la decisión antes de prescribir fármacos sustrato de la glicoproteína P.</p>
+  </header>
+
+  <div class="card">
+    <label for="raza">Raza del perro</label>
+    <select id="raza">
+      <option value="" selected>— Selecciona una raza —</option>
+      <option value="Collie">Collie</option>
+      <option value="Pastor Australiano">Pastor Australiano (Australian Shepherd)</option>
+      <option value="Pastor Americano Miniatura">Pastor Americano Miniatura (Miniature American Shepherd)</option>
+      <option value="Whippet de pelo largo">Whippet de pelo largo (Long-haired Whippet)</option>
+      <option value="Silken Windhound">Silken Windhound</option>
+      <option value="Shetland Sheepdog">Shetland Sheepdog (Sheltie)</option>
+      <option value="Pastor Inglés">Pastor Inglés (English Shepherd)</option>
+      <option value="Pastor Alemán">Pastor Alemán (German Shepherd)</option>
+      <option value="Border Collie">Border Collie</option>
+      <option value="Antiguo Pastor Inglés">Antiguo Pastor Inglés (Old English Sheepdog)</option>
+      <option value="Mestizo de pastoreo">Mestizo de pastoreo</option>
+      <option value="__otra__">Otra raza / mestizo (sin datos publicados)</option>
+    </select>
+
+    <label for="farmaco">Fármaco a prescribir (opcional)</label>
+    <select id="farmaco">
+      <option value="" selected>— Ninguno / otro fármaco —</option>
+      <option value="ivermectina">Ivermectina</option>
+      <option value="moxidectina">Moxidectina</option>
+      <option value="selamectina">Selamectina</option>
+      <option value="loperamida">Loperamida</option>
+      <option value="acepromazina">Acepromazina</option>
+      <option value="butorfanol">Butorfanol</option>
+      <option value="vincristina">Vincristina</option>
+      <option value="vinblastina">Vinblastina</option>
+      <option value="doxorrubicina">Doxorrubicina</option>
+      <option value="digoxina">Digoxina</option>
+      <option value="eritromicina">Eritromicina</option>
+      <option value="ciclosporina">Ciclosporina</option>
+    </select>
+    <p class="hint">Los fármacos de la lista son sustratos de la glicoproteína P: usar con cautela o evitar en perros en riesgo.</p>
+
+    <button id="evaluar" type="button">Evaluar riesgo</button>
+
+    <div class="result" id="resultado" aria-live="polite"></div>
+  </div>
+
+  <div class="card fuentes">
+    <strong>De dónde salen las cifras.</strong> Las prevalencias son aproximadas, en poblaciones testadas, según VCA Animal Hospitals y PetMD. No son cifras exactas ni universales: varían por población y por estudio. Si una raza no está en la lista, no existe una cifra publicada de prevalencia para ella.
+    <br><br>
+    El gen <em>ABCB1</em> (antes llamado <em>MDR1</em>) codifica la glicoproteína P, una bomba que limita la entrada de fármacos al cerebro. La mutación ABCB1-1Δ es una deleción de cuatro pares de bases que trunca la proteína; los perros homocigotos no producen una bomba funcional y pueden desarrollar neurotoxicidad con dosis de ivermectina más de diez veces inferiores a las que tolera un perro normal. Los heterocigotos tienen un fenotipo intermedio.
+    <br><br>
+    Más contexto en el artículo de GalaMedTech:
+    <a href="https://www.galamedtech.com/#/tema-2">«La misma dosis no es la misma para todos»</a>.
+  </div>
+
+  <div class="disclaimer">
+    <strong>Aviso importante.</strong> Esta herramienta es informativa y no sustituye el test genético ni el juicio clínico del médico veterinario tratante. La única confirmación del estado ABCB1 es el test genético. Ante la duda, genotipar antes de prescribir.
+  </div>
+
+  <footer>
+    GalaMedTech · Ciencia, tecnología e innovación al servicio de la salud animal ·
+    <a href="https://www.galamedtech.com/">galamedtech.com</a>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  // Prevalencias APROXIMADAS de la mutación ABCB1-1Δ en poblaciones testadas
+  // (VCA Animal Hospitals / PetMD). Solo estas razas tienen cifra publicada.
+  // No inventar cifras para otras razas.
+  var PREVALENCIAS = {
+    "Collie": 70,
+    "Pastor Australiano": 50,
+    "Pastor Americano Miniatura": 50,
+    "Whippet de pelo largo": 50,
+    "Silken Windhound": 30,
+    "Shetland Sheepdog": 15,
+    "Pastor Inglés": 15,
+    "Pastor Alemán": 10,
+    "Border Collie": 5,
+    "Antiguo Pastor Inglés": 5,
+    "Mestizo de pastoreo": 5
+  };
+
+  // Fármacos sustrato de la glicoproteína P: usar con cautela o evitar en perros en riesgo.
+  var FARMACOS = {
+    "ivermectina": "La ivermectina es el caso clásico. El riesgo depende de la dosis: las dosis preventivas de filaria (bajas) se consideran generalmente seguras incluso en perros en riesgo; las dosis altas antiparasitarias son las preocupantes. En un perro de raza en riesgo, valora el test genético antes de usar dosis altas.",
+    "moxidectina": "La moxidectina es una lactona macrocíclica sustrato de la glicoproteína P. Usar con cautela en perros en riesgo y valorar el test genético antes.",
+    "selamectina": "La selamectina es una lactona macrocíclica sustrato de la glicoproteína P. Usar con cautela en perros en riesgo y valorar el test genético antes.",
+    "loperamida": "La loperamida debe evitarse en perros con la mutación ABCB1: puede causar neurotoxicidad grave incluso a dosis habituales.",
+    "acepromazina": "La acepromazina es un sedante sustrato de la glicoproteína P. En perros en riesgo, usar dosis reducidas o un sedante alternativo, y valorar el test genético antes.",
+    "butorfanol": "El butorfanol es un opioide sustrato de la glicoproteína P. Usar con cautela en perros en riesgo y valorar el test genético antes.",
+    "vincristina": "La vincristina es un quimioterápico (alcaloide de la vinca) sustrato de la glicoproteína P. En perros en riesgo, el test genético cambia la decisión: evitar, reducir la dosis o elegir otra pauta.",
+    "vinblastina": "La vinblastina es un quimioterápico (alcaloide de la vinca) sustrato de la glicoproteína P. En perros en riesgo, el test genético cambia la decisión: evitar, reducir la dosis o elegir otra pauta.",
+    "doxorrubicina": "La doxorrubicina es un quimioterápico sustrato de la glicoproteína P. En perros en riesgo, el test genético cambia la decisión: evitar, reducir la dosis o elegir otra pauta.",
+    "digoxina": "La digoxina es un sustrato de la glicoproteína P. Usar con cautela y monitorizar en perros en riesgo; valorar el test genético antes.",
+    "eritromicina": "La eritromicina es un sustrato de la glicoproteína P y puede inhibirla. Usar con cautela en perros en riesgo y revisar interacciones.",
+    "ciclosporina": "La ciclosporina es un inmunosupresor sustrato de la glicoproteína P. Usar con cautela en perros en riesgo y valorar el test genético antes."
+  };
+
+  function nivelRiesgo(prev) {
+    if (prev === null || prev === undefined) return { clave: "sindatos", texto: "Sin datos publicados" };
+    if (prev >= 50) return { clave: "alto", texto: "Riesgo alto" };
+    if (prev >= 15) return { clave: "moderado", texto: "Riesgo moderado" };
+    return { clave: "bajo", texto: "Riesgo bajo" };
+  }
+
+  function recomendaciones(nivel, farmaco) {
+    var items = [];
+    if (nivel === "alto") {
+      items.push("<strong>Considera el test genético antes de prescribir.</strong> En estas razas, alrededor de la mitad o más de los perros testados portan la mutación.");
+      items.push("Evita los fármacos sustrato de la glicoproteína P cuando haya una alternativa.");
+      items.push("Si no hay alternativa, reduce la dosis y vigila de forma específica (signos neurológicos).");
+      items.push("Recuerda: los heterocigotos tienen un fenotipo intermedio; el genotipo (homocigoto, heterocigoto o normal) cambia la decisión.");
+    } else if (nivel === "moderado") {
+      items.push("<strong>Valora el test genético antes de prescribir</strong>, sobre todo si el fármaco es de margen estrecho o la dosis es alta.");
+      items.push("Usa con cautela los sustratos de la glicoproteína P y prefiere alternativas cuando existan.");
+      items.push("Si prescribes uno, vigila signos neurológicos (ataxia, letargo, midriasis, temblores).");
+    } else if (nivel === "bajo") {
+      items.push("El riesgo es bajo pero no es cero: alrededor de 1 de cada 10–20 perros testados porta la mutación en estas razas.");
+      items.push("Usa con cautela los sustratos de la glicoproteína P, sobre todo a dosis altas.");
+      items.push("Ante la duda, o si el fármaco es de margen estrecho, el test genético resuelve la incertidumbre.");
+    } else {
+      items.push("<strong>No existe una cifra publicada de prevalencia para esta raza.</strong> Eso no significa riesgo cero: significa que no hay datos.");
+      items.push("El test genético es la única confirmación del estado ABCB1.");
+      items.push("Si el perro es de ascendencia pastora o mestizo de pastoreo, trata el riesgo como si fuera el de una raza pastora y valora el test antes de prescribir.");
+    }
+    if (farmaco) {
+      items.push("Revisa la nota del fármaco seleccionado más abajo.");
+    }
+    return items;
+  }
+
+  function evaluar() {
+    var raza = document.getElementById("raza").value;
+    var farmaco = document.getElementById("farmaco").value;
+    var out = document.getElementById("resultado");
+
+    if (!raza) {
+      out.innerHTML = "<p>Selecciona primero una raza.</p>";
+      out.classList.add("visible");
+      return;
+    }
+
+    var prev = (raza === "__otra__") ? null : PREVALENCIAS[raza];
+    var nivel = nivelRiesgo(prev);
+    var nombreRaza = (raza === "__otra__") ? "Otra raza / mestizo" : raza;
+
+    var html = "";
+    html += '<span class="risk ' + nivel.clave + '">' + nivel.texto + '</span>';
+    if (prev !== null) {
+      html += '<div class="prev">~' + prev + '% <small>aprox. de los perros testados portan la mutación ABCB1-1Δ</small></div>';
+    } else {
+      html += '<div class="prev" style="font-size:28px;">Sin datos publicados <small>de prevalencia</small></div>';
+    }
+    html += "<h2>" + nombreRaza + "</h2>";
+    html += "<ul>" + recomendaciones(nivel.clave, !!farmaco).map(function (li) { return "<li>" + li + "</li>"; }).join("") + "</ul>";
+
+    if (farmaco) {
+      var nombreFarmaco = farmaco.charAt(0).toUpperCase() + farmaco.slice(1);
+      html += '<div class="drug-note"><strong>' + nombreFarmaco + ':</strong> ' + FARMACOS[farmaco] + '</div>';
+    }
+
+    html += '<p class="fuentes">Cifras aproximadas, en poblaciones testadas (VCA Animal Hospitals / PetMD). La única confirmación es el test genético.</p>';
+    out.innerHTML = html;
+    out.classList.add("visible");
+    out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  document.getElementById("evaluar").addEventListener("click", evaluar);
+  document.getElementById("raza").addEventListener("change", function () {
+    document.getElementById("resultado").classList.remove("visible");
+  });
+})();
+</script>
+</body>
+</html>
