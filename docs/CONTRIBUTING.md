@@ -21,7 +21,6 @@ Los pull requests son bienvenidos para:
 Antes de enviar un pull request, comprueba que:
 
 - No introduces cifras, referencias ni afirmaciones sin fuente.
-- Respetas las reglas de [`reglas-editoriales.md`](reglas-editoriales.md).
 - No añades leyendas de imagen generada por IA ni firmas de autor.
 
 ## Artículos y herramientas nuevos
