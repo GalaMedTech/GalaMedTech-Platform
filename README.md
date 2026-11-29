@@ -16,13 +16,11 @@ Este es el repositorio abierto de la plataforma. Aquí vive el código, el conte
 | `articulos/` | Los artículos publicados, en Markdown, como fuente abierta. |
 | `referencias/` | Índice de evidencia: las fuentes revisadas por pares detrás de cada artículo. |
 | `herramientas/` | Herramientas interactivas para la clínica (calculadoras y buscadores). |
-| `docs/` | Reglas editoriales y guía para contribuir. |
+| `docs/` | Guía para contribuir. |
 
 ## Contenido basado en evidencia
 
 Cada artículo se abre con una historia o caso, tiene entre 900 y 1.200 palabras y se apoya únicamente en fuentes revisadas por pares. No inventamos estudios, estadísticas, referencias, DOI ni autores. Distinguimos entre evidencia, hipótesis y opinión. El contenido es educativo e informativo y no sustituye el criterio clínico del médico veterinario tratante.
-
-Las reglas editoriales completas están en [`docs/reglas-editoriales.md`](docs/reglas-editoriales.md).
 
 ## Cómo contribuir o corregir
 
